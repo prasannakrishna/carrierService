@@ -34,6 +34,13 @@ public class TransportShipmentService {
     }
 
     @Transactional(readOnly = true)
+    public List<TransportShipmentResponse> listAll() {
+        return shipmentRepository.findAll().stream()
+                .map(ts -> toResponse(ts, milestoneRepository.findByTsIdOrderByMilestoneDateTimeAsc(ts.getTsId())))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<TransportShipmentResponse> listByCarrier(String carrierId) {
         return shipmentRepository.findByCarrierId(carrierId).stream()
                 .map(ts -> toResponse(ts, milestoneRepository.findByTsIdOrderByMilestoneDateTimeAsc(ts.getTsId())))

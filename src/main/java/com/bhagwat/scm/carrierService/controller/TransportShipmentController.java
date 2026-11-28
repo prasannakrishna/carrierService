@@ -28,10 +28,13 @@ public class TransportShipmentController {
     }
 
     @GetMapping
-    @Operation(summary = "List shipments by carrier (optionally filtered by status)")
+    @Operation(summary = "List shipments — across all carriers if carrierId is omitted, otherwise filtered by carrier (and optionally status)")
     public ResponseEntity<List<TransportShipmentResponse>> listShipments(
-            @RequestParam String carrierId,
+            @RequestParam(required = false) String carrierId,
             @RequestParam(required = false) TransportShipmentStatus status) {
+        if (carrierId == null || carrierId.isBlank()) {
+            return ResponseEntity.ok(shipmentService.listAll());
+        }
         if (status != null) {
             return ResponseEntity.ok(shipmentService.listByCarrierAndStatus(carrierId, status));
         }
